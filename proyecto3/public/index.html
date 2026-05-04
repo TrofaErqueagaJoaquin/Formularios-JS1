@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARCHIVO // Base de Datos Personal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --teal:#00c9a7; --teal2:#00a88c; --mint:#e0fff8;
+      --bg:#0a1118; --bg2:#0f1822; --bg3:#141f2c; --bg4:#1a2636;
+      --text:#d4e8f0; --dim:#3d5468; --dim2:#607080;
+      --border:rgba(0,201,167,.14); --border2:rgba(0,201,167,.08);
+      --red:#ff4d6d; --yellow:#ffd166;
+      --font-head:'Syne',sans-serif; --font-mono:'DM Mono',monospace;
+    }
+    body{
+      background:var(--bg); color:var(--text);
+      font-family:var(--font-mono); min-height:100vh; overflow-x:hidden;
+    }
+    /* gradient orb */
+    body::before{
+      content:''; position:fixed; width:600px; height:600px;
+      background:radial-gradient(circle, rgba(0,201,167,.06) 0%, transparent 70%);
+      top:-200px; right:-100px; pointer-events:none; z-index:0;
+    }
+
+    .app{position:relative;z-index:1;display:grid;grid-template-columns:1fr 440px;min-height:100vh}
+    @media(max-width:1100px){.app{grid-template-columns:1fr}}
+
+    /* ─── SIDEBAR HEADER ─── */
+    .sidebar{
+      background:var(--bg2); border-right:1px solid var(--border2);
+      display:flex; flex-direction:column; min-height:100vh;
+    }
+    .s-head{
+      padding:28px 28px 22px;
+      border-bottom:1px solid var(--border2);
+    }
+    .logo{
+      font-family:var(--font-head); font-size:2rem; font-weight:800;
+      letter-spacing:.04em; color:var(--teal);
+      text-shadow:0 0 30px rgba(0,201,167,.35);
+    }
+    .logo span{color:var(--text);opacity:.5}_
+    .s-sub{font-size:.68rem;color:var(--dim2);letter-spacing:.18em;text-transform:uppercase;margin-top:4px}
+    .s-stat{
+      display:flex;gap:20px;padding:14px 28px;border-bottom:1px solid var(--border2);
+      font-size:.72rem;
+    }
+    .stat-item{display:flex;flex-direction:column;gap:2px}
+    .stat-num{
+      font-family:var(--font-head);font-size:1.5rem;font-weight:700;color:var(--teal);
+    }
+    .stat-lbl{color:var(--dim2);font-size:.62rem;text-transform:uppercase;letter-spacing:.12em}
+
+    /* ─── PERSONS LIST ─── */
+    .persons-wrap{flex:1;overflow-y:auto;padding:16px}
+    .sec-title{
+      font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim2);
+      margin-bottom:10px;display:flex;align-items:center;gap:8px;
+    }
+    .sec-title::after{content:'';flex:1;height:1px;background:var(--border2)}
+    .person-item{
+      background:var(--bg3); border:1px solid var(--border2);
+      border-radius:3px; padding:12px 14px; margin-bottom:8px;
+      display:flex;align-items:center;gap:12px;
+      animation:slideL .3s ease; cursor:pointer; transition:all .18s;
+      position:relative;
+    }
+    .person-item:hover{border-color:var(--teal);background:var(--bg4)}
+    @keyframes slideL{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+    .pi-avatar{
+      width:36px;height:36px;border-radius:50%;
+      background:linear-gradient(135deg,var(--teal),var(--teal2));
+      display:flex;align-items:center;justify-content:center;
+      font-family:var(--font-head);font-weight:700;font-size:.9rem;color:#0a1118;
+      flex-shrink:0;
+    }
+    .pi-info{flex:1;min-width:0}
+    .pi-name{font-size:.88rem;font-weight:500;color:var(--text);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pi-meta{font-size:.66rem;color:var(--dim2);margin-top:2px}
+    .pi-badge{
+      font-size:.58rem;padding:2px 7px;border-radius:1px;
+      background:rgba(0,201,167,.08);color:var(--teal);border:1px solid var(--border);
+    }
+    .pi-del{
+      background:none;border:none;cursor:pointer;color:var(--dim);font-size:.85rem;
+      padding:4px;transition:color .15s;flex-shrink:0;
+    }
+    .pi-del:hover{color:var(--red)}
+    .no-persons{text-align:center;padding:40px;color:var(--dim2);font-size:.78rem}
+    .no-persons .ico{font-size:2.5rem;margin-bottom:10px;opacity:.4}
+
+    /* ─── MAIN FORM AREA ─── */
+    .main{padding:28px;overflow-y:auto;max-height:100vh}
+    .form-header{margin-bottom:28px}
+    .form-title{
+      font-family:var(--font-head);font-size:1.6rem;font-weight:700;
+      color:var(--text);letter-spacing:.02em;
+    }
+    .form-title span{color:var(--teal)}
+    .form-sub{font-size:.72rem;color:var(--dim2);margin-top:4px;letter-spacing:.05em}
+
+    /* sections */
+    .fsec{
+      background:var(--bg2); border:1px solid var(--border2);
+      border-radius:3px; margin-bottom:16px; overflow:hidden;
+    }
+    .fsec-head{
+      padding:12px 18px; border-bottom:1px solid var(--border2);
+      display:flex;align-items:center;gap:8px;
+      font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim2);
+    }
+    .fsec-head .lnr{width:2px;height:14px;background:var(--teal);border-radius:1px}
+    .fsec-body{padding:18px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+    @media(max-width:600px){.grid2,.grid3{grid-template-columns:1fr}}
+
+    /* fields */
+    .fg{position:relative}
+    label{
+      display:block;font-size:.65rem;letter-spacing:.15em;
+      color:var(--dim2);text-transform:uppercase;margin-bottom:5px;
+    }
+    label .req{color:var(--teal)}
+    input,select{
+      width:100%;background:var(--bg3);border:1px solid var(--border2);
+      border-radius:2px;padding:9px 13px;color:var(--text);
+      font-family:var(--font-mono);font-size:.84rem;
+      transition:border-color .18s,box-shadow .18s;outline:none;
+    }
+    input:focus,select:focus{
+      border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,201,167,.08);
+    }
+    input.err{border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(255,77,109,.08)!important}
+    input.ok,select.ok{border-color:rgba(0,201,167,.5)}
+    select option{background:var(--bg3)}
+
+    /* inline validation message */
+    .vm{
+      font-size:.64rem;margin-top:4px;min-height:16px;
+      display:flex;align-items:center;gap:4px;
+      transition:all .2s;
+    }
+    .vm.err-m{color:var(--red)}
+    .vm.ok-m{color:var(--teal)}
+    .vm.hidden{opacity:0}
+
+    /* radio sexo */
+    .radio-group{display:flex;gap:10px;margin-top:4px}
+    .radio-opt{
+      flex:1;padding:9px;text-align:center;border:1px solid var(--border2);
+      border-radius:2px;cursor:pointer;font-size:.82rem;transition:all .18s;
+      background:var(--bg3);
+    }
+    .radio-opt.sel{border-color:var(--teal);background:rgba(0,201,167,.08);color:var(--teal)}
+    .radio-opt:hover:not(.sel){border-color:var(--dim)}
+
+    /* children toggle */
+    .hijos-toggle{
+      display:flex;align-items:center;gap:10px;margin-top:4px;
+    }
+    .toggle-sw{
+      width:40px;height:22px;background:var(--bg4);border:1px solid var(--dim);
+      border-radius:11px;cursor:pointer;position:relative;transition:all .22s;flex-shrink:0;
+    }
+    .toggle-sw.on{background:rgba(0,201,167,.15);border-color:var(--teal)}
+    .toggle-sw::after{
+      content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;
+      border-radius:50%;background:var(--dim);transition:all .22s;
+    }
+    .toggle-sw.on::after{left:21px;background:var(--teal)}
+    .toggle-lbl{font-size:.78rem;color:var(--dim2)}
+
+    .hijos-count{
+      display:none;margin-top:10px;
+    }
+    .hijos-count.show{display:block}
+
+    /* submit area */
+    .form-actions{display:flex;gap:10px;margin-top:20px}
+    .btn-save{
+      flex:1;padding:13px;background:var(--teal);border:none;
+      color:#0a1118;font-family:var(--font-head);font-size:1rem;font-weight:700;
+      letter-spacing:.08em;cursor:pointer;border-radius:2px;
+      transition:all .2s;text-transform:uppercase;
+    }
+    .btn-save:hover{background:#00e0b9;box-shadow:0 4px 24px rgba(0,201,167,.35)}
+    .btn-save:active{transform:scale(.98)}
+    .btn-clear{
+      padding:13px 20px;background:transparent;border:1px solid var(--dim);
+      color:var(--dim2);font-family:var(--font-mono);font-size:.8rem;cursor:pointer;
+      border-radius:2px;transition:all .18s;
+    }
+    .btn-clear:hover{border-color:var(--dim2);color:var(--text)}
+
+    /* ─── TOAST ─── */
+    .toast{
+      position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+      padding:12px 22px;border-radius:3px;font-size:.82rem;
+      transition:all .3s;z-index:999;white-space:nowrap;
+      opacity:0;pointer-events:none;
+    }
+    .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+    .toast.ok-t{background:rgba(0,201,167,.12);border:1px solid var(--teal);color:var(--teal)}
+    .toast.err-t{background:rgba(255,77,109,.1);border:1px solid var(--red);color:var(--red)}
+
+    /* scrollbar */
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ─── SIDEBAR: STORED PERSONS ─── -->
+  <div class="sidebar">
+    <div class="s-head">
+      <div class="logo">ARCHIVO <span>//</span> DB</div>
+      <div class="s-sub">Almacén de Datos Personales — localStorage</div>
+    </div>
+    <div class="s-stat">
+      <div class="stat-item">
+        <div class="stat-num" id="totalPersons">0</div>
+        <div class="stat-lbl">Personas</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="avgAge">—</div>
+        <div class="stat-lbl">Edad promedio</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="localSize">0B</div>
+        <div class="stat-lbl">localStorage</div>
+      </div>
+    </div>
+    <div class="persons-wrap">
+      <div class="sec-title">Listado de Nombres</div>
+      <div id="personsList">
+        <div class="no-persons">
+          <div class="ico">📁</div>
+          No hay personas almacenadas.<br>Completá el formulario para comenzar.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── MAIN: FORM ─── -->
+  <div class="main">
+    <div class="form-header">
+      <div class="form-title">Nuevo <span>Registro</span></div>
+      <div class="form-sub">Todos los campos marcados con * son obligatorios · Validación en tiempo real</div>
+    </div>
+
+    <form id="personForm" novalidate autocomplete="off">
+
+      <!-- DATOS PERSONALES -->
+      <div class="fsec">
+        <div class="fsec-head"><div class="lnr"></div>Datos Personales</div>
+        <div class="fsec-body">
+          <div class="grid2">
+            <div class="fg">
+              <label for="nombre">Nombre <span class="req">*</span></label>
+              <input type="text" id="nombre" name="nombre" placeholder="Juan">
+              <div class="vm hidden" id="v-nombre"></div>
+            </div>
+            <div class="fg">
+              <label for="apellido">Apellido <span class="req">*</span></label>
+              <input type="text" id="apellido" name="apellido" placeholder="García">
+              <div class="vm hidden" id="v-apellido"></div>
+            </div>
+          </div>
+          <div class="grid3" style="margin-top:14px">
+            <div class="fg">
+              <label for="edad">Edad <span class="req">*</span></label>
+              <input type="number" id="edad" name="edad" placeholder="30" min="0" max="130">
+              <div class="vm hidden" id="v-edad"></div>
+            </div>
+            <div class="fg">
+              <label for="nacimiento">Fecha de Nacimiento <span class="req">*</span></label>
+              <input type="date" id="nacimiento" name="nacimiento">
+              <div class="vm hidden" id="v-nacimiento"></div>
+            </div>
+            <div class="fg">
+              <label for="documento">Documento (DNI) <span class="req">*</span></label>
+              <input type="text" id="documento" name="documento" placeholder="12345678" maxlength="10">
+              <div class="vm hidden" id="v-documento"></div>
+            </div>
+          </div>
+          <div style="margin-top:14px">
+            <label>Sexo <span class="req">*</span></label>
+            <div class="radio-group">
+              <div class="radio-opt sel" data-sex="Masculino">♂ Masculino</div>
+              <div class="radio-opt" data-sex="Femenino">♀ Femenino</div>
+            </div>
+            <input type="hidden" id="sexo" name="sexo" value="Masculino">
+            <div class="vm hidden" id="v-sexo"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INFO ADICIONAL -->
+      <div class="fsec">
+        <div class="fsec-head"><div class="lnr"></div>Información Adicional</div>
+        <div class="fsec-body">
+          <div class="grid2">
+            <div class="fg">
+              <label for="estadoCivil">Estado Civil <span class="req">*</span></label>
+              <select id="estadoCivil" name="estadoCivil">
+                <option value="">— Seleccionar —</option>
+                <option value="Soltero/a">Soltero/a</option>
+                <option value="Casado/a">Casado/a</option>
+                <option value="Divorciado/a">Divorciado/a</option>
+                <option value="Viudo/a">Viudo/a</option>
+                <option value="Unión Convivencial">Unión Convivencial</option>
+              </select>
+              <div class="vm hidden" id="v-estadoCivil"></div>
+            </div>
+            <div class="fg">
+              <label for="nacionalidad">Nacionalidad <span class="req">*</span></label>
+              <input type="text" id="nacionalidad" name="nacionalidad" placeholder="Argentina">
+              <div class="vm hidden" id="v-nacionalidad"></div>
+            </div>
+          </div>
+          <div style="margin-top:14px">
+            <label>Hijos</label>
+            <div class="hijos-toggle">
+              <div class="toggle-sw" id="hijosSw"></div>
+              <span class="toggle-lbl" id="hijosLbl">No tiene hijos</span>
+            </div>
+            <div class="hijos-count" id="hijosCount">
+              <div class="fg" style="margin-top:10px">
+                <label for="cantHijos">Cantidad de Hijos <span class="req">*</span></label>
+                <input type="number" id="cantHijos" name="cantHijos" placeholder="2" min="1" max="30">
+                <div class="vm hidden" id="v-cantHijos"></div>
+              </div>
+            </div>
+            <input type="hidden" id="tieneHijos" name="tieneHijos" value="No">
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTACTO -->
+      <div class="fsec">
+        <div class="fsec-head"><div class="lnr"></div>Datos de Contacto</div>
+        <div class="fsec-body">
+          <div class="grid2">
+            <div class="fg">
+              <label for="telefono">Teléfono <span class="req">*</span></label>
+              <input type="tel" id="telefono" name="telefono" placeholder="+54 9 223 000-0000">
+              <div class="vm hidden" id="v-telefono"></div>
+            </div>
+            <div class="fg">
+              <label for="mail">Email <span class="req">*</span></label>
+              <input type="email" id="mail" name="mail" placeholder="juan@ejemplo.com">
+              <div class="vm hidden" id="v-mail"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-save">💾 Guardar Persona</button>
+        <button type="button" class="btn-clear" id="btnClear">Limpiar</button>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─── STORAGE KEY ───
+  const STORE_KEY = 'archivoPersonas';
+
+  // ─── Validators config ───
+  const rules = {
+    nombre:       { fn: v => /^[a-záéíóúüñA-ZÁÉÍÓÚÜÑ\s]{2,40}$/.test(v.trim()),   msg: 'Solo letras, 2-40 caracteres' },
+    apellido:     { fn: v => /^[a-záéíóúüñA-ZÁÉÍÓÚÜÑ\s]{2,40}$/.test(v.trim()),   msg: 'Solo letras, 2-40 caracteres' },
+    edad:         { fn: v => v !== '' && parseInt(v) >= 0 && parseInt(v) <= 130,    msg: 'Edad entre 0 y 130 años' },
+    nacimiento:   { fn: v => v !== '' && new Date(v) < new Date(),                  msg: 'Fecha válida requerida' },
+    documento:    { fn: v => /^\d{7,10}$/.test(v.replace(/[.\-\s]/g,'')),           msg: '7 a 10 dígitos numéricos' },
+    estadoCivil:  { fn: v => v !== '',                                               msg: 'Seleccioná un estado civil' },
+    nacionalidad: { fn: v => v.trim().length >= 2,                                   msg: 'Mínimo 2 caracteres' },
+    telefono:     { fn: v => /^[\d\s\+\-\(\)]{6,20}$/.test(v.trim()),              msg: 'Formato inválido (6-20 dígitos)' },
+    mail:         { fn: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),                 msg: 'Email inválido' },
+  };
+
+  let hijosTiene = false;
+
+  // ─── Set validation message ───
+  function setVM(id, isOk, msg = '') {
+    const el = document.getElementById(id);
+    const vm = document.getElementById('v-' + id);
+    if (!el || !vm) return;
+    el.classList.toggle('err', !isOk);
+    el.classList.toggle('ok', isOk);
+    if (!isOk && msg) {
+      vm.textContent = '✗ ' + msg;
+      vm.className = 'vm err-m';
+    } else if (isOk) {
+      vm.textContent = '✓';
+      vm.className = 'vm ok-m';
+    } else {
+      vm.className = 'vm hidden';
+    }
+  }
+
+  function validateField(id) {
+    const rule = rules[id];
+    if (!rule) return true;
+    const el = document.getElementById(id);
+    const val = el ? el.value : '';
+    const ok = rule.fn(val);
+    setVM(id, ok, ok ? '' : rule.msg);
+    return ok;
+  }
+
+  // Real-time validation on input
+  Object.keys(rules).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => validateField(id));
+    el.addEventListener('blur',  () => validateField(id));
+  });
+
+  // ─── Sexo radio ───
+  document.querySelectorAll('.radio-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.radio-opt').forEach(o => o.classList.remove('sel'));
+      opt.classList.add('sel');
+      document.getElementById('sexo').value = opt.dataset.sex;
+    });
+  });
+
+  // ─── Hijos toggle ───
+  document.getElementById('hijosSw').addEventListener('click', () => {
+    hijosTiene = !hijosTiene;
+    const sw = document.getElementById('hijosSw');
+    sw.classList.toggle('on', hijosTiene);
+    document.getElementById('hijosLbl').textContent = hijosTiene ? 'Tiene hijos' : 'No tiene hijos';
+    document.getElementById('tieneHijos').value = hijosTiene ? 'Si' : 'No';
+    document.getElementById('hijosCount').classList.toggle('show', hijosTiene);
+    if (!hijosTiene) {
+      const ch = document.getElementById('cantHijos');
+      ch.value = '';
+      ch.classList.remove('err','ok');
+      document.getElementById('v-cantHijos').className = 'vm hidden';
+    }
+  });
+
+  document.getElementById('cantHijos').addEventListener('input', () => {
+    const v = document.getElementById('cantHijos').value;
+    const ok = v !== '' && parseInt(v) >= 1;
+    document.getElementById('cantHijos').classList.toggle('err', !ok);
+    document.getElementById('cantHijos').classList.toggle('ok', ok);
+    const vm = document.getElementById('v-cantHijos');
+    if (!ok) { vm.textContent = '✗ Ingresá cantidad válida (≥ 1)'; vm.className = 'vm err-m'; }
+    else { vm.textContent = '✓'; vm.className = 'vm ok-m'; }
+  });
+
+  // ─── LocalStorage helpers ───
+  function loadPersons() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+    catch { return []; }
+  }
+
+  function savePersons(arr) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); }
+    catch(e) { console.error('localStorage error', e); }
+  }
+
+  function getStorageSize() {
+    try {
+      const bytes = new TextEncoder().encode(localStorage.getItem(STORE_KEY) || '').length;
+      return bytes > 1024 ? (bytes/1024).toFixed(1) + 'KB' : bytes + 'B';
+    } catch { return '—'; }
+  }
+
+  // ─── Render sidebar list ───
+  function renderList() {
+    const persons = loadPersons();
+    const list = document.getElementById('personsList');
+    document.getElementById('totalPersons').textContent = persons.length;
+
+    if (persons.length === 0) {
+      const avg = persons.reduce((s,p) => s + parseInt(p.edad||0), 0);
+      document.getElementById('avgAge').textContent = '—';
+      document.getElementById('localSize').textContent = '0B';
+      list.innerHTML = `<div class="no-persons"><div class="ico">📁</div>No hay personas almacenadas.<br>Completá el formulario para comenzar.</div>`;
+      return;
+    }
+
+    const totalAge = persons.reduce((s,p) => s + (parseInt(p.edad)||0), 0);
+    document.getElementById('avgAge').textContent = Math.round(totalAge / persons.length);
+    document.getElementById('localSize').textContent = getStorageSize();
+
+    list.innerHTML = persons.slice().reverse().map((p, i) => {
+      const initials = ((p.nombre[0] || '') + (p.apellido[0] || '')).toUpperCase();
+      const realIdx = persons.length - 1 - i;
+      return `<div class="person-item" onclick="previewPerson(${realIdx})">
+        <div class="pi-avatar">${initials}</div>
+        <div class="pi-info">
+          <div class="pi-name">${p.nombre} ${p.apellido}</div>
+          <div class="pi-meta">${p.edad} años · ${p.nacionalidad} · ${p.estadoCivil}</div>
+        </div>
+        <span class="pi-badge">${p.sexo === 'Masculino' ? '♂' : '♀'}</span>
+        <button class="pi-del" onclick="deletePerson(event,${realIdx})" title="Eliminar">✕</button>
+      </div>`;
+    }).join('');
+  }
+
+  // ─── Preview / Delete ───
+  window.previewPerson = function(idx) {
+    const persons = loadPersons();
+    const p = persons[idx];
+    if (!p) return;
+    showToast(`${p.nombre} ${p.apellido} — DNI: ${p.documento} · Tel: ${p.telefono}`, 'ok', 5000);
+  };
+
+  window.deletePerson = function(e, idx) {
+    e.stopPropagation();
+    const persons = loadPersons();
+    const p = persons[idx];
+    if (!confirm(`¿Eliminar a ${p.nombre} ${p.apellido}?`)) return;
+    persons.splice(idx, 1);
+    savePersons(persons);
+    renderList();
+    showToast(`${p.nombre} ${p.apellido} eliminado/a`, 'err');
+  };
+
+  // ─── Toast ───
+  function showToast(msg, type = 'ok', dur = 3200) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + (type === 'ok' ? 'ok-t' : 'err-t');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), dur);
+  }
+
+  // ─── Email ───
+  async function sendPersonEmail(person) {
+    try {
+      await fetch('http://localhost:3003/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ person })
+      });
+    } catch(e) { console.warn('Email server offline'); }
+  }
+
+  // ─── Form submit ───
+  document.getElementById('personForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    // Validate all fields
+    const requiredFields = Object.keys(rules);
+    let allOk = requiredFields.every(id => validateField(id));
+
+    // Validate hijos if active
+    if (hijosTiene) {
+      const ch = document.getElementById('cantHijos');
+      const ok = ch.value !== '' && parseInt(ch.value) >= 1;
+      ch.classList.toggle('err', !ok);
+      ch.classList.toggle('ok', ok);
+      const vm = document.getElementById('v-cantHijos');
+      if (!ok) { vm.textContent = '✗ Ingresá cantidad válida'; vm.className = 'vm err-m'; allOk = false; }
+    }
+
+    if (!allOk) {
+      showToast('✗ Corregí los campos marcados antes de guardar', 'err');
+      // Scroll to first error
+      const firstErr = document.querySelector('input.err, select.err');
+      if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // Build person object
+    const fd = new FormData(this);
+    const person = Object.fromEntries(fd.entries());
+    person.id = Date.now();
+    person.fechaRegistro = new Date().toLocaleString('es-AR');
+
+    // Save to localStorage
+    const persons = loadPersons();
+    persons.push(person);
+    savePersons(persons);
+    renderList();
+    sendPersonEmail(person);
+
+    showToast(`✓ ${person.nombre} ${person.apellido} guardado/a correctamente`, 'ok');
+
+    // Reset form
+    this.reset();
+    hijosTiene = false;
+    document.getElementById('hijosSw').classList.remove('on');
+    document.getElementById('hijosLbl').textContent = 'No tiene hijos';
+    document.getElementById('tieneHijos').value = 'No';
+    document.getElementById('hijosCount').classList.remove('show');
+    document.querySelectorAll('.radio-opt').forEach((o,i) => o.classList.toggle('sel', i === 0));
+    document.getElementById('sexo').value = 'Masculino';
+    document.querySelectorAll('input,select').forEach(el => el.classList.remove('ok','err'));
+    document.querySelectorAll('.vm').forEach(vm => { vm.className = 'vm hidden'; vm.textContent = ''; });
+  });
+
+  // ─── Clear button ───
+  document.getElementById('btnClear').addEventListener('click', () => {
+    document.getElementById('personForm').reset();
+    hijosTiene = false;
+    document.getElementById('hijosSw').classList.remove('on');
+    document.getElementById('hijosLbl').textContent = 'No tiene hijos';
+    document.getElementById('tieneHijos').value = 'No';
+    document.getElementById('hijosCount').classList.remove('show');
+    document.querySelectorAll('.radio-opt').forEach((o,i) => o.classList.toggle('sel', i === 0));
+    document.getElementById('sexo').value = 'Masculino';
+    document.querySelectorAll('input,select').forEach(el => el.classList.remove('ok','err'));
+    document.querySelectorAll('.vm').forEach(vm => { vm.className = 'vm hidden'; vm.textContent = ''; });
+  });
+
+  // ─── Init ───
+  renderList();
+</script>
+</body>
+</html>

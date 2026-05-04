@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TITAN // Catálogo de Equipamiento</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --red:#e63000; --amber:#ffb300; --gold:#ffd700;
+      --bg:#080808; --bg2:#111; --bg3:#181818; --bg4:#1f1f1f;
+      --text:#e8e0d0; --dim:#5a5045; --dim2:#888070;
+      --border:rgba(230,48,0,.2); --border2:rgba(255,179,0,.15);
+    }
+    body{
+      background:var(--bg); color:var(--text);
+      font-family:'IBM Plex Mono',monospace;
+      min-height:100vh; overflow-x:hidden;
+    }
+    /* noise texture */
+    body::before{
+      content:''; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.04;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size:256px;
+    }
+
+    .wrap{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:32px 18px}
+
+    /* ─── HEADER ─── */
+    header{margin-bottom:40px;border-bottom:1px solid var(--border);padding-bottom:28px}
+    .hrow{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    .brand{
+      font-family:'Bebas Neue',sans-serif; font-size:clamp(3rem,8vw,6.5rem);
+      letter-spacing:.06em; color:var(--red);
+      text-shadow:4px 4px 0 rgba(230,48,0,.25), 0 0 60px rgba(230,48,0,.3);
+      line-height:1;
+    }
+    .sub{font-size:.75rem;color:var(--amber);letter-spacing:.25em;text-transform:uppercase;margin-top:4px}
+    .counter-box{text-align:right}
+    .counter-num{
+      font-family:'Bebas Neue',sans-serif; font-size:3rem; color:var(--amber);
+      line-height:1; text-shadow:0 0 20px rgba(255,179,0,.4);
+    }
+    .counter-lbl{font-size:.65rem;color:var(--dim2);letter-spacing:.15em;text-transform:uppercase}
+
+    /* ─── LAYOUT ─── */
+    .layout{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
+    @media(max-width:960px){.layout{grid-template-columns:1fr}}
+
+    /* ─── SIDEBAR ─── */
+    .sidebar{}
+    .card{
+      background:var(--bg2); border:1px solid var(--border);
+      border-radius:2px; overflow:hidden; margin-bottom:18px;
+    }
+    .ch{
+      padding:12px 18px; border-bottom:1px solid var(--border);
+      font-family:'Bebas Neue',sans-serif; font-size:1.1rem;
+      letter-spacing:.12em; display:flex; align-items:center; gap:8px;
+    }
+    .ch .bar{width:3px;height:16px;background:var(--red)}
+    .ch.amber .bar{background:var(--amber)}
+    .cb{padding:18px}
+
+    /* ─── FORM ─── */
+    .fg{margin-bottom:14px}
+    label{
+      display:block; font-size:.65rem; letter-spacing:.18em;
+      color:var(--dim2); text-transform:uppercase; margin-bottom:5px;
+    }
+    input,select,textarea{
+      width:100%; background:var(--bg3); border:1px solid rgba(255,255,255,.06);
+      border-radius:1px; padding:9px 12px; color:var(--text);
+      font-family:'IBM Plex Mono',monospace; font-size:.84rem;
+      transition:border-color .2s,box-shadow .2s; outline:none; resize:none;
+    }
+    input:focus,select:focus,textarea:focus{
+      border-color:var(--red); box-shadow:0 0 10px rgba(230,48,0,.15);
+    }
+    input.err{border-color:var(--red)!important;box-shadow:0 0 8px rgba(230,48,0,.2)!important}
+    input.ok,select.ok,textarea.ok{border-color:#44cc77}
+    .emsg{font-size:.64rem;color:var(--red);margin-top:3px;display:none}
+    .emsg.show{display:block}
+    select option{background:var(--bg3)}
+
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .stars{display:flex;gap:4px;margin-top:6px}
+    .star{font-size:1.4rem;cursor:pointer;filter:grayscale(1);transition:filter .15s,transform .15s}
+    .star.lit{filter:none}
+    .star:hover{transform:scale(1.2)}
+
+    /* storage method selector */
+    .storage-sel{
+      display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px;
+    }
+    .sopt{
+      padding:8px 4px; text-align:center; font-size:.62rem;
+      letter-spacing:.08em; cursor:pointer; border:1px solid rgba(255,255,255,.08);
+      border-radius:1px; color:var(--dim2); transition:all .18s; text-transform:uppercase;
+    }
+    .sopt.on{border-color:var(--amber);color:var(--amber);background:rgba(255,179,0,.06)}
+
+    .btn-add{
+      width:100%; padding:12px; background:var(--red); border:none;
+      color:#fff; font-family:'Bebas Neue',sans-serif; font-size:1.2rem;
+      letter-spacing:.15em; cursor:pointer; transition:all .2s; margin-top:4px;
+      border-radius:1px;
+    }
+    .btn-add:hover{background:#ff4400;box-shadow:0 4px 20px rgba(230,48,0,.4)}
+    .btn-add:active{transform:scale(.98)}
+
+    /* storage debug panel */
+    .debug{font-size:.7rem;line-height:1.65;overflow-x:auto}
+    .debug-line{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+    .dk{color:var(--amber)}
+    .dv{color:#88ccff}
+    .dm{color:var(--dim)}
+
+    /* ─── MAIN AREA ─── */
+    .main{}
+    .toolbar{
+      display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center;
+    }
+    .filter-btn{
+      padding:6px 14px; background:transparent; border:1px solid rgba(255,255,255,.1);
+      color:var(--dim2); font-family:'IBM Plex Mono',monospace; font-size:.7rem;
+      cursor:pointer; border-radius:1px; transition:all .18s; text-transform:uppercase;
+    }
+    .filter-btn.on{border-color:var(--red);color:var(--red);background:rgba(230,48,0,.07)}
+    .filter-btn:hover{border-color:var(--dim2);color:var(--text)}
+    .total-badge{
+      margin-left:auto; font-size:.7rem; color:var(--dim2);
+      border:1px solid var(--border); padding:5px 12px; border-radius:1px;
+    }
+
+    /* item cards */
+    .catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+    .item-card{
+      background:var(--bg2); border:1px solid rgba(255,255,255,.06);
+      border-radius:2px; overflow:hidden; animation:fadeUp .32s ease;
+      transition:transform .18s,border-color .18s;
+    }
+    .item-card:hover{transform:translateY(-3px);border-color:rgba(230,48,0,.3)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+    .ic-top{
+      padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.05);
+      display:flex; justify-content:space-between; align-items:flex-start;
+    }
+    .ic-cat{
+      font-size:.6rem; letter-spacing:.15em; text-transform:uppercase;
+      padding:2px 7px; border-radius:1px;
+    }
+    .ic-price{
+      font-family:'Bebas Neue',sans-serif; font-size:1.5rem; color:var(--amber);
+      text-shadow:0 0 10px rgba(255,179,0,.3);
+    }
+    .ic-body{padding:14px 16px}
+    .ic-name{font-size:.92rem;font-weight:600;color:var(--text);margin-bottom:4px}
+    .ic-brand{font-size:.7rem;color:var(--dim2);margin-bottom:8px}
+    .ic-desc{font-size:.72rem;color:var(--dim2);line-height:1.5;margin-bottom:10px;
+      display:-webkit-box;-webkit-line-clamp:2;-webkit-box-clamp:2;overflow:hidden}
+    .ic-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+    .ic-stars{font-size:.9rem;letter-spacing:1px}
+    .ic-meta{font-size:.62rem;color:var(--dim)}
+    .ic-storage{
+      font-size:.58rem; padding:2px 6px; border-radius:1px;
+      background:rgba(255,179,0,.08); color:var(--amber); border:1px solid rgba(255,179,0,.2);
+    }
+    .ic-foot{
+      padding:8px 16px; background:var(--bg3); border-top:1px solid rgba(255,255,255,.04);
+      display:flex;justify-content:space-between;font-size:.65rem;color:var(--dim);
+    }
+    .del-btn{
+      background:none;border:none;cursor:pointer;color:var(--dim);font-size:.7rem;
+      font-family:'IBM Plex Mono',monospace; transition:color .15s;
+    }
+    .del-btn:hover{color:var(--red)}
+
+    .empty-catalog{
+      text-align:center;padding:60px 20px;color:var(--dim);
+      border:1px dashed rgba(255,255,255,.06);border-radius:2px;
+    }
+    .empty-catalog .ico{font-size:3rem;margin-bottom:12px;opacity:.5}
+
+    /* notification toast */
+    .toast{
+      position:fixed;bottom:24px;right:24px;padding:12px 18px;
+      background:var(--bg3);border:1px solid var(--red);border-radius:2px;
+      font-size:.78rem;color:var(--text);transform:translateY(80px);opacity:0;
+      transition:all .3s;z-index:999;
+    }
+    .toast.show{transform:translateY(0);opacity:1}
+    .toast.ok-t{border-color:#44cc77;color:#44cc77}
+
+    /* category colors */
+    .cat-cardio{background:rgba(230,48,0,.12);color:var(--red)}
+    .cat-fuerza{background:rgba(255,179,0,.12);color:var(--amber)}
+    .cat-crossfit{background:rgba(100,200,255,.1);color:#64c8ff}
+    .cat-accesorios{background:rgba(180,100,255,.1);color:#b464ff}
+    .cat-recuperacion{background:rgba(80,220,120,.1);color:#50dc78}
+    .cat-otro{background:rgba(255,255,255,.08);color:var(--dim2)}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hrow">
+      <div>
+        <div class="brand">TITAN GEAR</div>
+        <div class="sub">// Catálogo de Equipamiento Deportivo — Gestión de Inventario</div>
+      </div>
+      <div class="counter-box">
+        <div class="counter-num" id="cnt">00</div>
+        <div class="counter-lbl">Ítems en catálogo</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- ADD FORM -->
+      <div class="card">
+        <div class="ch"><div class="bar"></div>Agregar Ítem</div>
+        <div class="cb">
+          <form id="gearForm" novalidate autocomplete="off">
+            <div class="fg">
+              <label for="nombre">Nombre del Producto</label>
+              <input type="text" id="nombre" name="nombre" placeholder="Bicicleta Spinning Pro X">
+              <div class="emsg" id="e-nombre">Ingresá un nombre válido (mín. 3 caracteres)</div>
+            </div>
+            <div class="fg">
+              <label for="categoria">Categoría</label>
+              <select id="categoria" name="categoria">
+                <option value="">— Seleccionar —</option>
+                <option value="cardio">🏃 Cardio</option>
+                <option value="fuerza">💪 Fuerza</option>
+                <option value="crossfit">🔥 CrossFit</option>
+                <option value="accesorios">🎽 Accesorios</option>
+                <option value="recuperacion">🧊 Recuperación</option>
+                <option value="otro">📦 Otro</option>
+              </select>
+              <div class="emsg" id="e-categoria">Seleccioná una categoría</div>
+            </div>
+            <div class="row2">
+              <div class="fg">
+                <label for="marca">Marca</label>
+                <input type="text" id="marca" name="marca" placeholder="Reebok">
+                <div class="emsg" id="e-marca">Ingresá la marca</div>
+              </div>
+              <div class="fg">
+                <label for="precio">Precio (ARS)</label>
+                <input type="number" id="precio" name="precio" placeholder="85000" min="0">
+                <div class="emsg" id="e-precio">Precio válido requerido</div>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="fg">
+                <label for="stock">Stock</label>
+                <input type="number" id="stock" name="stock" placeholder="12" min="0">
+                <div class="emsg" id="e-stock">Stock requerido (≥ 0)</div>
+              </div>
+              <div class="fg">
+                <label for="peso">Peso (kg)</label>
+                <input type="number" id="peso" name="peso" placeholder="45.5" step="0.1" min="0">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="fg">
+                <label for="condicion">Condición</label>
+                <select id="condicion" name="condicion">
+                  <option value="Nuevo">🟢 Nuevo</option>
+                  <option value="Usado">🟡 Usado</option>
+                  <option value="Reacondicionado">🔵 Reacondicionado</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label for="garantia">Garantía (meses)</label>
+                <input type="number" id="garantia" name="garantia" placeholder="12" min="0">
+              </div>
+            </div>
+            <div class="fg">
+              <label for="fecha">Fecha de Ingreso</label>
+              <input type="date" id="fecha" name="fecha">
+            </div>
+            <div class="fg">
+              <label>Rating</label>
+              <div class="stars" id="stars">
+                <span class="star lit" data-v="1">⭐</span>
+                <span class="star lit" data-v="2">⭐</span>
+                <span class="star lit" data-v="3">⭐</span>
+                <span class="star" data-v="4">⭐</span>
+                <span class="star" data-v="5">⭐</span>
+              </div>
+              <input type="hidden" id="rating" name="rating" value="3">
+            </div>
+            <div class="fg">
+              <label for="descripcion">Descripción</label>
+              <textarea id="descripcion" name="descripcion" rows="2" placeholder="Descripción breve del producto..."></textarea>
+              <div class="emsg" id="e-descripcion">Ingresá una descripción</div>
+            </div>
+            <div class="fg">
+              <label>Método de Almacenaje</label>
+              <div class="storage-sel">
+                <div class="sopt on" data-m="push">array.push()</div>
+                <div class="sopt" data-m="unshift">array.unshift()</div>
+                <div class="sopt" data-m="spread">[...spread]</div>
+              </div>
+              <input type="hidden" id="metodo" name="metodo" value="push">
+            </div>
+            <button type="submit" class="btn-add">+ AGREGAR AL CATÁLOGO</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- STORAGE DEBUG -->
+      <div class="card">
+        <div class="ch amber"><div class="bar"></div>Estado del Array</div>
+        <div class="cb">
+          <div class="debug" id="debugPanel">
+            <div class="dm">// Agregá ítems para ver el estado del array...</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- MAIN CATALOG -->
+    <div class="main">
+      <div class="toolbar">
+        <button class="filter-btn on" data-cat="all">Todos</button>
+        <button class="filter-btn" data-cat="cardio">Cardio</button>
+        <button class="filter-btn" data-cat="fuerza">Fuerza</button>
+        <button class="filter-btn" data-cat="crossfit">CrossFit</button>
+        <button class="filter-btn" data-cat="accesorios">Accesorios</button>
+        <span class="total-badge" id="totalBadge">0 ítems</span>
+      </div>
+      <div class="catalog" id="catalog">
+        <div class="empty-catalog" style="grid-column:1/-1">
+          <div class="ico">🏋️</div>
+          <div>El catálogo está vacío.<br>Agregá el primer ítem desde el formulario.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─── DATA STORES ───
+  let catalog = [];              // Método push/spread en memoria
+  let localStore = [];           // Espejo en localStorage
+  let sessionStore = [];         // Espejo en sessionStorage
+
+  let currentFilter = 'all';
+  let starVal = 3;
+
+  // ─── Stars ───
+  document.querySelectorAll('.star').forEach(s => {
+    s.addEventListener('click', () => {
+      starVal = parseInt(s.dataset.v);
+      document.getElementById('rating').value = starVal;
+      document.querySelectorAll('.star').forEach((x,i) => x.classList.toggle('lit', i < starVal));
+    });
+    s.addEventListener('mouseenter', () => {
+      const v = parseInt(s.dataset.v);
+      document.querySelectorAll('.star').forEach((x,i) => x.classList.toggle('lit', i < v));
+    });
+    s.addEventListener('mouseleave', () => {
+      document.querySelectorAll('.star').forEach((x,i) => x.classList.toggle('lit', i < starVal));
+    });
+  });
+
+  // ─── Storage method selector ───
+  let storageMethod = 'push';
+  document.querySelectorAll('.sopt').forEach(o => {
+    o.addEventListener('click', () => {
+      document.querySelectorAll('.sopt').forEach(x => x.classList.remove('on'));
+      o.classList.add('on');
+      storageMethod = o.dataset.m;
+      document.getElementById('metodo').value = storageMethod;
+    });
+  });
+
+  // ─── Filter buttons ───
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      currentFilter = btn.dataset.cat;
+      renderCatalog();
+    });
+  });
+
+  // ─── Validators ───
+  const rules = {
+    nombre:      v => v.trim().length >= 3,
+    categoria:   v => v !== '',
+    marca:       v => v.trim().length >= 1,
+    precio:      v => v !== '' && parseFloat(v) >= 0,
+    stock:       v => v !== '' && parseInt(v) >= 0,
+    descripcion: v => v.trim().length >= 5,
+    peso:        v => v !== '' && parseFloat(v) >= 0,
+    garantia:    v => v !== '' && parseInt(v) >= 0,
+    fecha:       v => v !== ''
+  };
+
+  function vField(id) {
+    const el = document.getElementById(id);
+    const err = document.getElementById('e-' + id);
+    const ok = rules[id] ? rules[id](el.value) : true;
+    el.classList.toggle('err', !ok);
+    el.classList.toggle('ok', ok);
+    if (err) err.classList.toggle('show', !ok);
+    return ok;
+  }
+
+  Object.keys(rules).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('blur', () => vField(id));
+  });
+
+  // ─── Array storage methods ───
+  function storeItem(item, method) {
+    if (method === 'push') {
+      catalog.push(item);                         // push al final
+    } else if (method === 'unshift') {
+      catalog.unshift(item);                      // inserta al inicio
+    } else if (method === 'spread') {
+      catalog = [...catalog, item];               // spread inmutable
+    }
+    // También en localStorage y sessionStorage como alternativas
+    localStore.push(item);
+    try { localStorage.setItem('titanCatalog', JSON.stringify(localStore)); } catch(e){}
+    sessionStore.push(item);
+    try { sessionStorage.setItem('titanSession', JSON.stringify(sessionStore)); } catch(e){}
+  }
+
+  // ─── Render debug panel ───
+  function renderDebug() {
+    const d = document.getElementById('debugPanel');
+    let html = '';
+    html += `<div class="debug-line"><span class="dk">// Array en memoria:</span> <span class="dv">${catalog.length} items</span></div>`;
+    html += `<div class="debug-line"><span class="dk">localStorage</span> → <span class="dv">"titanCatalog"</span>: <span class="dm">${localStore.length} items</span></div>`;
+    html += `<div class="debug-line"><span class="dk">sessionStorage</span> → <span class="dv">"titanSession"</span>: <span class="dm">${sessionStore.length} items</span></div>`;
+    html += `<div class="debug-line" style="margin-top:8px"><span class="dk">Último método usado:</span> <span style="color:var(--red)">${storageMethod === 'push' ? 'array.push(item)' : storageMethod === 'unshift' ? 'array.unshift(item)' : '[...array, item]'}</span></div>`;
+    if (catalog.length > 0) {
+      html += `<div style="margin-top:8px;color:var(--dim)">// Últimos 3 items:</div>`;
+      [...catalog].reverse().slice(0,3).forEach(it => {
+        html += `<div class="debug-line"><span class="dv">${it.nombre}</span> <span class="dm">$${parseInt(it.precio).toLocaleString()}</span></div>`;
+      });
+    }
+    d.innerHTML = html;
+  }
+
+  // ─── Render catalog ───
+  function renderCatalog() {
+    const filtered = currentFilter === 'all' ? catalog : catalog.filter(i => i.categoria === currentFilter);
+    const grid = document.getElementById('catalog');
+    document.getElementById('totalBadge').textContent = filtered.length + ' ítems';
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="empty-catalog" style="grid-column:1/-1">
+        <div class="ico">🏋️</div>
+        <div>No hay ítems en esta categoría.</div>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = '';
+    filtered.forEach((item, i) => {
+      const stars = '⭐'.repeat(parseInt(item.rating));
+      const catClass = 'cat-' + (item.categoria || 'otro');
+      const methodLabel = item.metodo === 'push' ? 'push()' : item.metodo === 'unshift' ? 'unshift()' : 'spread';
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.innerHTML = `
+        <div class="ic-top">
+          <span class="ic-cat ${catClass}">${item.categoria || 'otro'}</span>
+          <span class="ic-price">$${parseInt(item.precio).toLocaleString('es-AR')}</span>
+        </div>
+        <div class="ic-body">
+          <div class="ic-name">${item.nombre}</div>
+          <div class="ic-brand">${item.marca} · ${item.condicion}</div>
+          <div class="ic-desc">${item.descripcion || '—'}</div>
+          <div class="ic-row">
+            <span class="ic-stars">${stars}</span>
+            <span class="ic-storage">${methodLabel}</span>
+          </div>
+        </div>
+        <div class="ic-foot">
+          <span>Stock: ${item.stock} · Garantía: ${item.garantia || 0}m</span>
+          <span>Peso: ${item.peso || '—'} kg</span>
+        </div>`;
+      grid.appendChild(card);
+    });
+    document.getElementById('cnt').textContent = String(catalog.length).padStart(2,'0');
+  }
+
+  // ─── Toast ───
+  function toast(msg, ok = true) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (ok ? ' ok-t' : '');
+    setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  // ─── Email ───
+  async function sendGearEmail(item) {
+    try {
+      await fetch('http://localhost:3002/api/send-email', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ item })
+      });
+    } catch(e) { console.warn('Email server offline'); }
+  }
+
+  // ─── Form submit ───
+  document.getElementById('gearForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const valid = Object.keys(rules).every(id => vField(id));
+    if (!valid) { toast('Corregí los errores del formulario', false); return; }
+
+    const fd = new FormData(this);
+    const item = Object.fromEntries(fd.entries());
+    item.id = Date.now();
+    item.metodo = storageMethod;
+    if (!item.fecha) item.fecha = new Date().toLocaleDateString('es-AR');
+
+    storeItem(item, storageMethod);
+    renderCatalog();
+    renderDebug();
+    sendGearEmail(item);
+    toast(`✓ ${item.nombre} agregado con ${storageMethod === 'push' ? 'push()' : storageMethod === 'unshift' ? 'unshift()' : 'spread'}`);
+
+    this.reset();
+    document.getElementById('rating').value = 3;
+    starVal = 3;
+    document.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('lit', i < 3));
+    document.querySelectorAll('input,select,textarea').forEach(el => el.classList.remove('ok','err'));
+  });
+
+  // ─── Init date ───
+  document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
